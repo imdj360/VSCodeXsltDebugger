@@ -2,7 +2,7 @@
 
 All notable changes to the XSLT Debugger extension will be documented in this file.
 
-## [1.2.0] - 2026-04-21
+## [1.3.0] - 2027-01-01
 
 ### Fixed
 
