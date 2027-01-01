@@ -131,6 +131,7 @@ Create a `.vscode/launch.json` file in your project workspace:
 | `engine`      | string  | ❌       | Engine type (`"compiled"` or `"saxonnet"`, default: `"compiled"`)                   | `"saxonnet"`                                         |
 | `stylesheet`  | string  | ✅       | Path to XSLT file                                                                   | `"${file}"` or `"${workspaceFolder}/transform.xslt"` |
 | `xml`         | string  | ✅       | Path to input XML                                                                   | `"${workspaceFolder}/data.xml"`                      |
+| `output`      | string  | ❌       | File to write the result to (default: see [Output File](#output-file)) | `"${workspaceFolder}/out/page.html"`            |
 | `stopOnEntry` | boolean | ❌       | Pause at transform start                                                            | `false`                                              |
 | `debug`       | boolean | ❌       | Enable debugging mode (breakpoints and stepping, default: `true`)                   | `true`                                               |
 | `logLevel`    | string  | ❌       | Logging verbosity: `"none"`, `"log"`, `"trace"`, or `"traceall"` (default: `"log"`) | `"log"`                                              |
@@ -140,6 +141,20 @@ Create a `.vscode/launch.json` file in your project workspace:
 - `${file}`: Currently open file in editor
 - `${workspaceFolder}`: Root of your workspace
 - `${workspaceFolder}/relative/path.xslt`: Specific file in workspace
+- `${fileDirname}` and `${fileBasenameNoExtension}`: Folder and name of the open file, useful in `output`
+
+### Output File
+
+Without `output`, the result is written to an `out` folder next to the stylesheet. The extension follows the `method` of `<xsl:output>`, including one set in an included or imported stylesheet:
+
+| `method`          | Result file             |
+| ----------------- | ----------------------- |
+| `html` or `xhtml` | `<stylesheet>.out.html` |
+| `text`            | `<stylesheet>.out.txt`  |
+| `json`            | `<stylesheet>.out.json` |
+| anything else     | `<stylesheet>.out.xml`  |
+
+Set `output` to choose the path yourself.
 
 ### Example Configurations
 
@@ -167,6 +182,21 @@ Create a `.vscode/launch.json` file in your project workspace:
   "xml": "${workspaceFolder}/data.xml"
 }
 ```
+
+**Custom output file:**
+
+```json
+{
+  "type": "xslt",
+  "request": "launch",
+  "name": "Debug XSLT to HTML",
+  "stylesheet": "${file}",
+  "xml": "${workspaceFolder}/data.xml",
+  "output": "${fileDirname}/out/${fileBasenameNoExtension}.html"
+}
+```
+
+`output` only sets where the result is written. Use `<xsl:output method="html"/>` in the stylesheet to control the format.
 
 **Advanced debugging with detailed logging:**
 

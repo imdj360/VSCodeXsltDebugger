@@ -67,6 +67,34 @@ class XsltDebugConfigurationProvider implements vscode.DebugConfigurationProvide
 		return config;
 	}
 
+	// "output" is resolved here because VS Code has only now replaced variables such as ${fileDirname};
+	// before that, an absolute path starting with a variable looks relative.
+	resolveDebugConfigurationWithSubstitutedVariables(folder: vscode.WorkspaceFolder | undefined, config: vscode.DebugConfiguration): vscode.DebugConfiguration | undefined {
+		if (config.output === undefined || config.output === null) {
+			return config;
+		}
+		if (typeof config.output !== 'string') {
+			vscode.window.showErrorMessage('"output" must be a file path.');
+			return undefined;
+		}
+		const outputPath = config.output.trim();
+		if (!outputPath) {
+			delete config.output;
+			return config;
+		}
+		if (path.isAbsolute(outputPath)) {
+			config.output = outputPath;
+			return config;
+		}
+		const workspaceFolder = folder?.uri.fsPath ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+		if (!workspaceFolder) {
+			vscode.window.showErrorMessage('Open a folder or use an absolute path for "output".');
+			return undefined;
+		}
+		config.output = path.join(workspaceFolder, outputPath);
+		return config;
+	}
+
 	private resolvePath(folder: vscode.WorkspaceFolder | undefined, rawPath: string): string | undefined {
 		if (!rawPath || typeof rawPath !== 'string') {
 			return undefined;

@@ -42,6 +42,13 @@ internal sealed class CliTransformRunner
             return 3;
         }
 
+        if (options.Output != null &&
+            TransformOutputPath.Validate(options.Output, options.Stylesheet, options.Xml) is { } outputError)
+        {
+            await Console.Error.WriteLineAsync($"ERROR: {outputError}").ConfigureAwait(false);
+            return 2;
+        }
+
         // 3. Create engine
         IXsltEngine engine;
         try
@@ -185,6 +192,16 @@ internal sealed class CliTransformRunner
             // CLI args take precedence
             stylesheet ??= lc!.Stylesheet;
             xml ??= lc!.Xml;
+            if (output == null && !string.IsNullOrWhiteSpace(lc!.Output))
+            {
+                if (lc.Output.Contains("${", StringComparison.Ordinal))
+                {
+                    error = $"Only ${{workspaceFolder}} can be used in \"output\" outside VS Code: '{lc.Output}'. Pass --output instead.";
+                    options = new TransformOptions { ExitCode = 2 };
+                    return false;
+                }
+                output = Path.Combine(lc.WorkspaceFolder, lc.Output);
+            }
             if (!engineExplicit && lc!.EngineType.HasValue) engineType = lc.EngineType.Value;
             if (lc!.LogLevel.HasValue) logLevel = lc.LogLevel.Value;
         }
@@ -284,6 +301,8 @@ internal sealed class CliTransformRunner
                 {
                     Stylesheet = GetStr("stylesheet"),
                     Xml = GetStr("xml"),
+                    Output = GetStr("output"),
+                    WorkspaceFolder = workspaceFolder,
                     EngineType = engine,
                     LogLevel = logLevel
                 };
@@ -315,6 +334,8 @@ internal sealed class CliTransformRunner
     {
         public string? Stylesheet { get; init; }
         public string? Xml { get; init; }
+        public string? Output { get; init; }
+        public string WorkspaceFolder { get; init; } = "";
         public XsltEngineType? EngineType { get; init; }
         public LogLevel? LogLevel { get; init; }
     }

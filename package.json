@@ -51,6 +51,10 @@
                 "type": "string",
                 "description": "Path to the XML input document"
               },
+              "output": {
+                "type": "string",
+                "description": "File to write the transform result to, with any extension (e.g. ${fileDirname}/out/${fileBasenameNoExtension}.html). Relative paths start at the workspace folder. Default: out/<stylesheet>.out.xml next to the stylesheet, or .html, .txt or .json when xsl:output sets that method"
+              },
               "engine": {
                 "type": "string",
                 "enum": [

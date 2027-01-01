@@ -120,6 +120,8 @@ public class SaxonEngine : BaseXsltEngine
                     return;
                 }
 
+                SetXmlBase(xdoc.Root, _currentStylesheet);
+
                 // Extract and register stylesheet namespaces for XPath evaluation in watch expressions
                 ExtractAndRegisterNamespaces(xdoc);
 
@@ -256,14 +258,6 @@ public class SaxonEngine : BaseXsltEngine
                     PauseForBreakpoint(_currentStylesheet, 0, DebugStopReason.Entry, null);
                 }
 
-                // Set up output
-                var stylesheetDir = Path.GetDirectoryName(_currentStylesheet) ?? Directory.GetCurrentDirectory();
-                var outDir = Path.Combine(stylesheetDir, "out");
-                Directory.CreateDirectory(outDir);
-
-                var stylesheetFileName = Path.GetFileNameWithoutExtension(_currentStylesheet);
-                var outPath = Path.Combine(outDir, $"{stylesheetFileName}.out.xml");
-
                 if (XsltEngineManager.OutputWriter != null)
                 {
                     // CLI mode: write result to the provided TextWriter (stdout or a file)
@@ -280,6 +274,7 @@ public class SaxonEngine : BaseXsltEngine
                 }
                 else
                 {
+                    var outPath = TransformOutputPath.Prepare(_currentStylesheet);
                     if (XsltEngineManager.IsLogEnabled)
                     {
                         XsltEngineManager.NotifyOutput($"Writing transform output to: {outPath}");
@@ -309,6 +304,16 @@ public class SaxonEngine : BaseXsltEngine
                 }
             }
         });
+    }
+
+    // Lets relative xsl:include/xsl:import paths resolve from the stylesheet's folder.
+    // LoadOptions.SetBaseUri is not enough: it leaves spaces unescaped, and Saxon then ignores the base URI.
+    private static void SetXmlBase(XElement root, string stylesheet)
+    {
+        var fileUri = new Uri(stylesheet);
+        var declared = root.Attribute(XNamespace.Xml + "base")?.Value;
+        var baseUri = declared != null && Uri.TryCreate(fileUri, declared, out var resolved) ? resolved : fileUri;
+        root.SetAttributeValue(XNamespace.Xml + "base", baseUri.AbsoluteUri);
     }
 
     public override Task ContinueAsync()

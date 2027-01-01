@@ -257,6 +257,7 @@ internal sealed class DapServer
         var engineType = GetString(arguments, "engine") ?? "compiled";
         var stylesheet = GetString(arguments, "stylesheet");
         var xml = GetString(arguments, "xml");
+        var output = GetString(arguments, "output");
         var stopOnEntry = GetBoolean(arguments, "stopOnEntry");
         var debug = GetBooleanWithDefault(arguments, "debug", true);
         var logLevelStr = GetString(arguments, "logLevel") ?? "log";
@@ -266,6 +267,18 @@ internal sealed class DapServer
         {
             SendResponse(requestSeq, "launch", new { }, success: false, message: "stylesheet and xml arguments are required.");
             return Task.CompletedTask;
+        }
+
+        string? outputPath = null;
+        if (!string.IsNullOrWhiteSpace(output))
+        {
+            outputPath = NormalizePath(output);
+            var outputError = TransformOutputPath.Validate(outputPath, NormalizePath(stylesheet), NormalizePath(xml));
+            if (outputError != null)
+            {
+                SendResponse(requestSeq, "launch", new { }, success: false, message: outputError);
+                return Task.CompletedTask;
+            }
         }
 
         IXsltEngine engine;
@@ -280,6 +293,7 @@ internal sealed class DapServer
         }
 
         _state.SetEngine(engine, debug, logLevel);
+        XsltEngineManager.OutputPath = outputPath;
         var allBreakpoints = _state.GetAllBreakpoints();
         if (debug && allBreakpoints.Count > 0)
         {

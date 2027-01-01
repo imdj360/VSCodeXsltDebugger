@@ -99,7 +99,8 @@ public class XsltCompiledEngine : BaseXsltEngine
                 XDocument xdoc;
                 try
                 {
-                    xdoc = XDocument.Load(stylesheet, LoadOptions.SetLineInfo);
+                    // The base URI lets relative xsl:include/xsl:import paths resolve from the stylesheet's folder.
+                    xdoc = XDocument.Load(stylesheet, LoadOptions.SetLineInfo | LoadOptions.SetBaseUri);
                 }
                 catch (Exception ex)
                 {
@@ -204,13 +205,6 @@ public class XsltCompiledEngine : BaseXsltEngine
 
                 using var xmlReader = XmlReader.Create(inputPath);
 
-                var stylesheetDir = Path.GetDirectoryName(_currentStylesheet) ?? Directory.GetCurrentDirectory();
-                var outDir = Path.Combine(stylesheetDir, "out");
-                Directory.CreateDirectory(outDir);
-
-                var stylesheetFileName = Path.GetFileNameWithoutExtension(_currentStylesheet);
-                var outPath = Path.Combine(outDir, $"{stylesheetFileName}.out.xml");
-
                 if (XsltEngineManager.OutputWriter != null)
                 {
                     // CLI mode: write result to the provided TextWriter (stdout or a file)
@@ -226,6 +220,7 @@ public class XsltCompiledEngine : BaseXsltEngine
                 }
                 else
                 {
+                    var outPath = TransformOutputPath.Prepare(_currentStylesheet);
                     if (XsltEngineManager.IsLogEnabled)
                     {
                         XsltEngineManager.NotifyOutput($"Writing transform output to: {outPath}");

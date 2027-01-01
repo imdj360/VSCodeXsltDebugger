@@ -34,6 +34,12 @@ public static class XsltEngineManager
     /// </summary>
     public static string OutputWriterDescription { get; set; } = "stdout";
 
+    /// <summary>
+    /// Result file path from the launch configuration. Null means the default out/&lt;stylesheet&gt;.out.*.
+    /// Ignored when OutputWriter is set.
+    /// </summary>
+    public static string? OutputPath { get; set; }
+
     public static bool DebugEnabled { get; private set; } = true;
     public static LogLevel CurrentLogLevel { get; private set; } = LogLevel.Log;
 
@@ -165,6 +171,7 @@ public static class XsltEngineManager
         ClearStylesheetNamespaces();
         OutputWriter = null;
         OutputWriterDescription = "stdout";
+        OutputPath = null;
     }
 }
 

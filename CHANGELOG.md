@@ -2,6 +2,17 @@
 
 All notable changes to the XSLT Debugger extension will be documented in this file.
 
+## [1.2.0] - 2026-04-21
+
+### Fixed
+
+- **Relative `xsl:include` and `xsl:import`**: Both engines now resolve relative paths from the stylesheet's folder. Before, they looked in the adapter's working directory and the stylesheet failed to compile.
+
+### Added
+
+- **`output` launch setting**: Choose where the transform result is written, including the file extension (e.g. `.html`). The CLI's `--launch-config` mode reads it too; `--output` takes precedence.
+- **Output extension follows `xsl:output`**: Without `output`, stylesheets with `method="html"` or `"xhtml"` now write `out/<stylesheet>.out.html`, `"text"` writes `.out.txt` and `"json"` writes `.out.json`. These were always `.out.xml` before; everything else still is.
+
 ## [1.1.0] - 2026-03-26
 
 ### Added
