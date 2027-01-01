@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Xml.XPath;
 
 namespace XsltDebugger.DebugAdapter;
@@ -20,6 +21,24 @@ public static class XsltEngineManager
 
     // XSLT Stylesheet namespaces (prefix -> URI mapping)
     public static Dictionary<string, string> StylesheetNamespaces { get; private set; } = new();
+
+    /// <summary>
+    /// When set, engines write transform result output here instead of the default file path.
+    /// Used by CliTransformRunner to route output to stdout or a file.
+    /// </summary>
+    public static TextWriter? OutputWriter { get; set; }
+
+    /// <summary>
+    /// Human-readable description of where OutputWriter points (e.g. "stdout" or a file path).
+    /// Used in log messages so engines don't say "stdout" when writing to a file.
+    /// </summary>
+    public static string OutputWriterDescription { get; set; } = "stdout";
+
+    /// <summary>
+    /// Result file path from the launch configuration. Null means the default out/&lt;stylesheet&gt;.out.*.
+    /// Ignored when OutputWriter is set.
+    /// </summary>
+    public static string? OutputPath { get; set; }
 
     public static bool DebugEnabled { get; private set; } = true;
     public static LogLevel CurrentLogLevel { get; private set; } = LogLevel.Log;
@@ -150,6 +169,9 @@ public static class XsltEngineManager
         CurrentLogLevel = LogLevel.Log;
         ClearVariables();
         ClearStylesheetNamespaces();
+        OutputWriter = null;
+        OutputWriterDescription = "stdout";
+        OutputPath = null;
     }
 }
 

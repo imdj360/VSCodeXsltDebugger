@@ -32,7 +32,8 @@ dotnet test XsltDebugger.Tests/XsltDebugger.Tests.csproj -v minimal
 echo ""
 echo "6. Updating package.json for Windows..."
 cp package.json package.json.backup
-sed -i '' 's/"name": "xsltdebugger"/"name": "xsltdebugger-windows"/' package.json
+
+sed -i '' 's/"name": "xslt-debugger"/"name": "xsltdebugger-windows"/' package.json
 sed -i '' 's/"displayName": "XSLT Debugger"/"displayName": "XSLT Debugger (Windows)"/' package.json
 
 # Step 6: Remove all IKVM platforms except win-x64
@@ -71,7 +72,8 @@ echo "   IKVM platforms remaining: $IKVM_COUNT (should be 1)"
 # Step 9: Package with --no-dependencies to skip prepublish
 echo ""
 echo "10. Packaging Windows extension (win32-x64)..."
-npx @vscode/vsce package --target win32-x64 --no-dependencies
+VERSION=$(node -p "require('./package.json').version")
+npx @vscode/vsce package --target win32-x64 --no-dependencies --out "xsltdebugger-windows-win32-x64-${VERSION}.vsix"
 
 # Step 10: Restore original package.json
 echo ""
@@ -80,6 +82,6 @@ mv package.json.backup package.json
 
 echo ""
 echo "✓ Windows package created successfully!"
-echo "  Package name: xsltdebugger-windows"
+echo "  Package name: xslt-debugger-windows"
 echo "  Target: win32-x64"
 echo ""

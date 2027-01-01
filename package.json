@@ -1,8 +1,8 @@
 {
-  "name": "xsltdebugger",
+  "name": "xslt-debugger",
   "displayName": "XSLT Debugger",
   "description": "A VS Code extension for debugging XSLT using a .NET Debug Adapter.",
-  "version": "1.0.2",
+  "version": "1.3.0",
   "publisher": "DanielJonathan",
   "icon": "icon.png",
   "repository": {
@@ -16,8 +16,7 @@
     "Other"
   ],
   "activationEvents": [
-    "onDebugInitialConfigurations:xslt",
-    "onDebugResolve:xslt"
+    "onStartupFinished"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -51,6 +50,10 @@
               "xml": {
                 "type": "string",
                 "description": "Path to the XML input document"
+              },
+              "output": {
+                "type": "string",
+                "description": "File to write the transform result to, with any extension (e.g. ${fileDirname}/out/${fileBasenameNoExtension}.html). Relative paths start at the workspace folder. Default: out/<stylesheet>.out.xml next to the stylesheet, or .html, .txt or .json when xsl:output sets that method"
               },
               "engine": {
                 "type": "string",
@@ -124,7 +127,21 @@
       {
         "language": "xslt"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "xslt.runTransform",
+        "title": "XSLT: Run Transform"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "xslt.runTransform",
+          "when": "resourceExtname == .xslt || resourceExtname == .xsl"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

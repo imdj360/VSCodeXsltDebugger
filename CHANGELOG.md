@@ -2,6 +2,50 @@
 
 All notable changes to the XSLT Debugger extension will be documented in this file.
 
+## [1.3.0] - 2027-01-01
+
+### Fixed
+
+- **Relative `xsl:include` and `xsl:import`**: Both engines now resolve relative paths from the stylesheet's folder. Before, they looked in the adapter's working directory and the stylesheet failed to compile.
+
+### Added
+
+- **`output` launch setting**: Choose where the transform result is written, including the file extension (e.g. `.html`). The CLI's `--launch-config` mode reads it too; `--output` takes precedence.
+- **Output extension follows `xsl:output`**: Without `output`, stylesheets with `method="html"` or `"xhtml"` now write `out/<stylesheet>.out.html`, `"text"` writes `.out.txt` and `"json"` writes `.out.json`. These were always `.out.xml` before; everything else still is.
+
+## [1.2.0] - 2026-04-21
+
+### Fixed
+
+- **XSLT 3.0 debug compile error**: Saxon instrumentation no longer inserts `xsl:message` elements between `xsl:param` declarations. Messages for template/function params are now inserted after the last param in the parent, fixing "xsl:param must not be preceded by other instructions" on stylesheets with multi-param templates (e.g. named templates with address params).
+- **Saxon instrumented XSLT saved on trace**: SaxonEngine now saves the instrumented stylesheet to `out/<name>.instrumented.xslt` when log level is `trace`, matching the compiled engine behaviour.
+
+### Added
+
+- **Generalized XSLT 3.0 test fixture**: Added `prospect2dossier.xslt` and `prospect-company.xml` — a realistic XSLT 3.0 stylesheet mapping a CRM prospect to a dossier format, with sanitized sample data. Exercises named templates, functions, `for-each-group`, and multi-param instrumentation.
+
+## [1.1.0] - 2026-03-26
+
+### Added
+
+- **LLM skill execution via PostToolUse hook**: The HTTP Transform Bridge enables AI coding assistants (Claude Code, etc.) to automatically trigger XSLT transforms after every stylesheet edit via a `PostToolUse` hook. The full transform output and trace logs are returned synchronously to the LLM, creating a tight feedback loop — edit → run → fix → repeat without human intervention.
+
+## [1.0.3] - 2026-03-26
+
+### Added
+
+- **HTTP Transform Bridge**: Localhost HTTP server starts automatically on extension activation. External tools (Claude Code hooks, scripts) can trigger XSLT transforms via `POST http://127.0.0.1:$(cat ~/.xslt-debugger-port)/run-transform` with a JSON body `{ "stylesheet": "...", "xml": "..." }`. The full transform output and trace logs are returned synchronously in the response body.
+- **Auto engine detection**: When no `engine` field is provided, the extension inspects the stylesheet — selects `compiled` if inline C# is detected (`urn:schemas-microsoft-com:xslt` namespace + `language="C#"`), `saxonnet` otherwise.
+- **Claude Code hook**: `PostToolUse` hook in `.claude/settings.json` automatically triggers a transform after every `.xslt`/`.xsl` edit, feeding results back to Claude for auto-fix loops.
+- **`onStartupFinished` activation event**: Extension now activates on VS Code startup so the HTTP server is always ready.
+
+### Fixed
+
+- HTTP endpoint returns HTTP 500 (not 200) when the transform process exits with a non-zero code.
+- E2E test fixed: correct fixture paths (`TestData/Integration/`) and engine value (`compiled`), output asserted from generated file instead of DAP custom event.
+- E2E test paths now resolved from `__dirname` instead of `workspaceFolder` to avoid relative-path failures in the test runner.
+- HTTP Bridge test suite now sets a 30s timeout to handle dotnet cold-start latency and eliminate flaky 2s default timeout failures.
+
 ## [1.0.2] - 2025
 
 ### Added

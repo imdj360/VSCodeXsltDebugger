@@ -41,7 +41,7 @@ dotnet test XsltDebugger.Tests/XsltDebugger.Tests.csproj -v minimal
 echo ""
 echo "6. Updating package.json for macOS..."
 cp package.json package.json.backup
-sed -i '' 's/"name": "xsltdebugger"/"name": "xsltdebugger-darwin"/' package.json
+sed -i '' 's/"name": "xslt-debugger"/"name": "xsltdebugger-darwin"/' package.json
 sed -i '' 's/"displayName": "XSLT Debugger"/"displayName": "XSLT Debugger for macOS-arm64"/' package.json
 
 # Step 6: Remove all IKVM platforms except osx-arm64
@@ -78,7 +78,8 @@ echo "   IKVM platforms remaining: $IKVM_COUNT (should be 1)"
 # Step 9: Package with --no-dependencies to skip prepublish
 echo ""
 echo "10. Packaging macOS extension (darwin-arm64)..."
-npx @vscode/vsce package --target darwin-arm64 --no-dependencies
+VERSION=$(node -p "require('./package.json').version")
+npx @vscode/vsce package --target darwin-arm64 --no-dependencies --out "xsltdebugger-darwin-arm64-${VERSION}.vsix"
 
 # Step 10: Restore original package.json
 echo ""
@@ -87,7 +88,7 @@ mv package.json.backup package.json
 
 echo ""
 echo "✓ macOS package created successfully!"
-echo "  Package name: xsltdebugger-darwin"
+echo "  Package name: xslt-debugger-darwin"
 echo "  Target: darwin-arm64"
 echo ""
 
@@ -120,7 +121,7 @@ dotnet test XsltDebugger.Tests/XsltDebugger.Tests.csproj -v minimal
 echo ""
 echo "15. Updating package.json for Windows..."
 cp package.json package.json.backup
-sed -i '' 's/"name": "xsltdebugger"/"name": "xsltdebugger-windows"/' package.json
+sed -i '' 's/"name": "xslt-debugger"/"name": "xsltdebugger-windows"/' package.json
 sed -i '' 's/"displayName": "XSLT Debugger"/"displayName": "XSLT Debugger (Windows)"/' package.json
 
 # Step 15: Remove all IKVM platforms except win-x64
@@ -159,7 +160,8 @@ echo "   IKVM platforms remaining: $IKVM_COUNT (should be 1)"
 # Step 18: Package with --no-dependencies to skip prepublish
 echo ""
 echo "19. Packaging Windows extension (win32-x64)..."
-npx @vscode/vsce package --target win32-x64 --no-dependencies
+VERSION=$(node -p "require('./package.json').version")
+npx @vscode/vsce package --target win32-x64 --no-dependencies --out "xsltdebugger-windows-win32-x64-${VERSION}.vsix"
 
 # Step 19: Restore original package.json
 echo ""
@@ -168,7 +170,7 @@ mv package.json.backup package.json
 
 echo ""
 echo "✓ Windows package created successfully!"
-echo "  Package name: xsltdebugger-windows"
+echo "  Package name: xslt-debugger-windows"
 echo "  Target: win32-x64"
 echo ""
 
@@ -179,8 +181,8 @@ echo "========================================"
 echo "=== ALL PACKAGES COMPLETED ==="
 echo "========================================"
 echo ""
-echo "✓ macOS package: xsltdebugger-darwin (darwin-arm64)"
-echo "✓ Windows package: xsltdebugger-windows (win32-x64)"
+echo "✓ macOS package: xslt-debugger-darwin (darwin-arm64)"
+echo "✓ Windows package: xslt-debugger-windows (win32-x64)"
 echo ""
 echo "Package files:"
 ls -lh *.vsix 2>/dev/null || echo "No .vsix files found in current directory"
