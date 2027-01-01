@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CrmData>
+  <ProspectInfo>
+    <id>a1b2c3d4-0000-0000-0000-000000000001</id>
+    <companyId>a1b2c3d4-0000-0000-0000-000000000099</companyId>
+    <type>0</type>
+    <lastSyncDate>2025-01-15T08:00:00.000</lastSyncDate>
+    <startDate>2025-01-01T00:00:00</startDate>
+    <endDate />
+    <crmType>2</crmType>
+    <isPerson>false</isPerson>
+    <uniqueIdentifier>APR00001</uniqueIdentifier>
+    <name>Acme Industries</name>
+    <firstName />
+    <displayName>Acme Industries</displayName>
+    <languageCode>nl</languageCode>
+    <country>BE</country>
+    <addressStreet>Teststreet</addressStreet>
+    <addressNumber>42</addressNumber>
+    <addressCity>Brussels</addressCity>
+    <addressZipCode>1000</addressZipCode>
+    <addressCountryCode>BE</addressCountryCode>
+    <email />
+    <phone />
+    <mobile />
+    <website />
+    <legalFormCode>212</legalFormCode>
+    <legalForm>BV</legalForm>
+    <assistant />
+    <assistantEmail />
+    <associate />
+    <associateEmail />
+    <responsible />
+    <responsibleEmail />
+    <vatNumber>BE 0123.456.789</vatNumber>
+    <businessNumber>0123.456.789</businessNumber>
+    <idCardNumber />
+    <idCardNumberExpiryDate />
+    <nationalIdNumber />
+    <nationalityCountryCode />
+    <birthDate />
+    <gender />
+    <totalRisk>1</totalRisk>
+    <remark />
+    <naceCodes>62.010</naceCodes>
+    <naceCodes>63.110</naceCodes>
+    <tags />
+    <tos>
+      <id>a1b2c3d4-0000-0000-0000-000000000010</id>
+      <uniqueIdentifier>APR00010</uniqueIdentifier>
+      <linkType>4</linkType>
+    </tos>
+    <froms>
+      <id>a1b2c3d4-0000-0000-0000-000000000002</id>
+      <uniqueIdentifier>APR00002</uniqueIdentifier>
+      <linkType>4</linkType>
+    </froms>
+  </ProspectInfo>
+  <AssociatedPartiesInfo>
+    <id>a1b2c3d4-0000-0000-0000-000000000002</id>
+    <companyId>a1b2c3d4-0000-0000-0000-000000000099</companyId>
+    <type>2</type>
+    <lastSyncDate>2025-01-14T10:00:00.000</lastSyncDate>
+    <crmType>0</crmType>
+    <isPerson>true</isPerson>
+    <uniqueIdentifier>APR00002</uniqueIdentifier>
+    <name>Sample</name>
+    <firstName>John</firstName>
+    <displayName>Sample John</displayName>
+    <languageCode>nl</languageCode>
+    <country>BE</country>
+    <addressStreet>Teststreet</addressStreet>
+    <addressNumber>42</addressNumber>
+    <addressCity>Brussels</addressCity>
+    <addressZipCode>1000</addressZipCode>
+    <addressCountryCode>BE</addressCountryCode>
+    <email />
+    <phone />
+    <mobile />
+    <vatNumber />
+    <businessNumber />
+    <idCardNumber>000-0000000-00</idCardNumber>
+    <idCardNumberExpiryDate>2030-01-01T00:00:00</idCardNumberExpiryDate>
+    <nationalIdNumber>00.01.01-000.00</nationalIdNumber>
+    <nationalityCountryCode>BE</nationalityCountryCode>
+    <birthDate>2000-01-01T00:00:00</birthDate>
+    <gender>M</gender>
+    <totalRisk>1</totalRisk>
+    <remark />
+    <tos>
+      <id>a1b2c3d4-0000-0000-0000-000000000002</id>
+      <uniqueIdentifier>APR00001</uniqueIdentifier>
+      <linkType>4</linkType>
+    </tos>
+    <tos>
+      <id>a1b2c3d4-0000-0000-0000-000000000011</id>
+      <uniqueIdentifier>APR00010</uniqueIdentifier>
+      <linkType>6</linkType>
+    </tos>
+  </AssociatedPartiesInfo>
+</CrmData>

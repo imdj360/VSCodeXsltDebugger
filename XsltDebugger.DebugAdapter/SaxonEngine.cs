@@ -166,6 +166,16 @@ public class SaxonEngine : BaseXsltEngine
                             XsltEngineManager.NotifyOutput("Debugging enabled for XSLT 2.0/3.0.");
                         }
                     }
+
+                    // Save instrumented XSLT for inspection when trace is enabled
+                    if (XsltEngineManager.IsTraceEnabled)
+                    {
+                        var debugPath = Path.Combine(Path.GetDirectoryName(_currentStylesheet) ?? ".", "out",
+                            Path.GetFileNameWithoutExtension(_currentStylesheet) + ".instrumented.xslt");
+                        Directory.CreateDirectory(Path.GetDirectoryName(debugPath) ?? ".");
+                        xdoc.Save(debugPath);
+                        XsltEngineManager.NotifyOutput($"[trace] Saved instrumented XSLT to: {debugPath}");
+                    }
                 }
                 else
                 {
@@ -926,8 +936,7 @@ public class SaxonEngine : BaseXsltEngine
 
         var xsltNamespace = doc.Root.Name.Namespace;
 
-        // Find all xsl:variable and xsl:param elements
-        var variables = doc
+        var allDeclarations = doc
             .Descendants()
             .Where(e => e.Name.Namespace == xsltNamespace &&
                        (e.Name.LocalName == "variable" || e.Name.LocalName == "param"))
@@ -935,43 +944,79 @@ public class SaxonEngine : BaseXsltEngine
             .Where(e => !IsTopLevelDeclaration(e, xsltNamespace))
             .ToList();
 
+        // For params: insert a single combined message after the last param in each parent,
+        // so we never violate "xsl:param must not be preceded by other instructions".
+        // For variables: insert a message immediately after each one.
+        var paramsByParent = allDeclarations
+            .Where(e => e.Name.LocalName == "param")
+            .GroupBy(e => e.Parent)
+            .Where(g => g.Key != null)
+            .ToList();
+
+        var variables = allDeclarations
+            .Where(e => e.Name.LocalName == "variable")
+            .ToList();
+
+        var paramCount = paramsByParent.Sum(g => g.Count());
+        var varCount = variables.Count;
+
         if (XsltEngineManager.IsLogEnabled)
         {
-            XsltEngineManager.NotifyOutput($"[debug] Instrumenting {variables.Count} variable(s) for debugging");
+            XsltEngineManager.NotifyOutput($"[debug] Instrumenting {paramCount + varCount} variable(s) for debugging");
         }
 
+        // Params: one combined message per parent, inserted after the last param
+        foreach (var group in paramsByParent)
+        {
+            var parent = group.Key!;
+            var safeParams = group
+                .Where(p => IsSafeToInstrumentVariable(p, xsltNamespace))
+                .ToList();
+
+            if (safeParams.Count == 0)
+                continue;
+
+            var lastParam = parent.Elements()
+                .Last(e => e.Name.Namespace == xsltNamespace && e.Name.LocalName == "param");
+
+            foreach (var param in safeParams)
+            {
+                var paramName = param.Attribute("name")!.Value;
+                var debugMessage = new XElement(
+                    xsltNamespace + "message",
+                    new XAttribute("select", $"('[DBG]', '{paramName}', string-join(for $x in ${paramName} return string($x), ', '))")
+                );
+                lastParam.AddAfterSelf(debugMessage);
+                lastParam = debugMessage;
+
+                if (XsltEngineManager.IsLogEnabled)
+                    XsltEngineManager.NotifyOutput($"[debug]   Instrumented variable: ${paramName}");
+            }
+        }
+
+        // Variables: message immediately after each one
         foreach (var variable in variables)
         {
             var varName = variable.Attribute("name")?.Value;
             if (string.IsNullOrEmpty(varName))
-            {
                 continue;
-            }
 
-            // GUARDRAILS: Check if it's safe to insert xsl:message after this variable
             if (!IsSafeToInstrumentVariable(variable, xsltNamespace))
             {
                 if (XsltEngineManager.IsLogEnabled)
-                {
                     XsltEngineManager.NotifyOutput($"[debug]   Skipped unsafe instrumentation: ${varName}");
-                }
                 continue;
             }
 
-            // Create debug message: <xsl:message select="('[DBG]', 'varName', string-join(for $x in $varName return string($x), ', '))"/>
-            // This handles both single values and sequences
             var debugMessage = new XElement(
                 xsltNamespace + "message",
                 new XAttribute("select", $"('[DBG]', '{varName}', string-join(for $x in ${varName} return string($x), ', '))")
             );
 
-            // Insert the message right after the variable declaration
             variable.AddAfterSelf(debugMessage);
 
             if (XsltEngineManager.IsLogEnabled)
-            {
                 XsltEngineManager.NotifyOutput($"[debug]   Instrumented variable: ${varName}");
-            }
         }
     }
 

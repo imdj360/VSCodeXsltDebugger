@@ -13,6 +13,17 @@ All notable changes to the XSLT Debugger extension will be documented in this fi
 - **`output` launch setting**: Choose where the transform result is written, including the file extension (e.g. `.html`). The CLI's `--launch-config` mode reads it too; `--output` takes precedence.
 - **Output extension follows `xsl:output`**: Without `output`, stylesheets with `method="html"` or `"xhtml"` now write `out/<stylesheet>.out.html`, `"text"` writes `.out.txt` and `"json"` writes `.out.json`. These were always `.out.xml` before; everything else still is.
 
+## [1.2.0] - 2026-04-21
+
+### Fixed
+
+- **XSLT 3.0 debug compile error**: Saxon instrumentation no longer inserts `xsl:message` elements between `xsl:param` declarations. Messages for template/function params are now inserted after the last param in the parent, fixing "xsl:param must not be preceded by other instructions" on stylesheets with multi-param templates (e.g. named templates with address params).
+- **Saxon instrumented XSLT saved on trace**: SaxonEngine now saves the instrumented stylesheet to `out/<name>.instrumented.xslt` when log level is `trace`, matching the compiled engine behaviour.
+
+### Added
+
+- **Generalized XSLT 3.0 test fixture**: Added `prospect2dossier.xslt` and `prospect-company.xml` — a realistic XSLT 3.0 stylesheet mapping a CRM prospect to a dossier format, with sanitized sample data. Exercises named templates, functions, `for-each-group`, and multi-param instrumentation.
+
 ## [1.1.0] - 2026-03-26
 
 ### Added
