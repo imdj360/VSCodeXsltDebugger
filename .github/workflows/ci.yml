@@ -34,9 +34,13 @@ jobs:
       run: npm run lint
 
     - name: Build C# Debug Adapter
-      run: dotnet build --configuration Release ./XsltDebugger.DebugAdapter
+      # Debug, because the extension loads the adapter from bin/Debug.
+      run: dotnet build --configuration Debug ./XsltDebugger.DebugAdapter
 
-    - name: Run tests
+    - name: Run .NET tests
+      run: dotnet test ./XsltDebugger.Tests/XsltDebugger.Tests.csproj -v minimal
+
+    - name: Run VS Code tests
       uses: coactions/setup-xvfb@v1
       with:
         run: npm test
